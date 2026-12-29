@@ -179,8 +179,8 @@ reasons.
 - Upstar's list leaves out entries it is less sure about, so a repository missing from it was not
   necessarily missed.
 
-**Malware.** We are confident that these pages are lures, because the code that builds the hidden
-command is in the repositories. What that command installs today is outside what we tested.
+**Malware.** We are confident that these pages are lures, because the code that builds the
+obfuscated command is in the repositories. What that command installs today is outside what we tested.
 
 ## Reproduce it
 

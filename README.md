@@ -3,8 +3,8 @@
 **68% of the new GitHub repos that reached 500 stars this month belong to one fake-install campaign.**
 
 That is 868 of 1,284 repositories. They were created within the same 24 hours, hold 573,666 stars and
-3 forks between them, and every one carries a page that puts a hidden download-and-run command on
-your clipboard. A second wave of 670 is waiting at 455 to 490 stars, and 192 of those are named after AI
+3 forks between them, and every one carries a page with a button that copies an obfuscated download-and-run
+command to your clipboard. A second wave of 670 is waiting at 455 to 490 stars, and 192 of those are named after AI
 and developer tools: `claude-code-cli`, `gemini-cli`, `mcp-inspector`, `litellm`.
 
 ![Column chart: about 13 new repositories a day reach 500 stars, except December 13 and 14, when one cluster adds 868](charts/dec13-14-spike.png)
