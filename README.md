@@ -16,7 +16,8 @@ uvx --from git+https://github.com/ivanEremeev00/starbait starbait check owner/re
 ```
 
 No account, no dependencies, about a second per check. [Read the investigation](REPORT.md) or
-[open the data](data/).
+[open the data](data/). The report is also on the web, [in English](https://tgharbor.fyi/research/github-fake-star-clickfix-2026-12/)
+and [in Russian](https://tgharbor.fyi/ru/research/github-fake-star-clickfix-2026-12/).
 
 ## Block these repos in Claude Code
 
