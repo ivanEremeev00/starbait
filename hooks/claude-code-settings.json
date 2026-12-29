@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "starbait hook-check",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

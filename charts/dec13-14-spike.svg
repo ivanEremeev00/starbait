@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="t d">
+<title id="t">868 of 1,284 new GitHub repositories with 500 or more stars were created in one 24-hour window</title>
+<desc id="d">Column chart by creation date, November 29 to December 28, 2026. A typical day has about 14 repositories. December 13 has 432 and December 14 has 436 from one cluster.</desc>
+<rect width="1200" height="630" fill="#FAF9F6"/>
+<text x="56" y="70" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-size="40" fill="#1A1918" text-anchor="start" font-weight="500" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">868 of 1,284 new GitHub repos with 500+ stars</text>
+<text x="56" y="116" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-size="40" fill="#1A1918" text-anchor="start" font-weight="500" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">were created in the same 24 hours</text>
+<text x="56" y="152" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" fill="#5C5A54" text-anchor="start" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">Repositories created since Nov 29, 2026 that had 500+ stars on Dec 29, by day of creation</text>
+<rect x="56" y="174" width="12" height="12" rx="2" fill="#C23B4B"/>
+<text x="75" y="185" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" fill="#5C5A54" text-anchor="start" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">Carries the same fake install page</text>
+<rect x="338" y="174" width="12" height="12" rx="2" fill="#A9A59B"/>
+<text x="357" y="185" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" fill="#5C5A54" text-anchor="start" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">All other repositories</text>
+<path d="M92 526.0H1144" stroke="#1A1918" stroke-width="1"/>
+<text x="80" y="531.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#5C5A54" text-anchor="end" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">0</text>
+<path d="M92 457.1H1144" stroke="#E4E0D8" stroke-width="1"/>
+<text x="80" y="462.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#5C5A54" text-anchor="end" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">100</text>
+<path d="M92 388.2H1144" stroke="#E4E0D8" stroke-width="1"/>
+<text x="80" y="393.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#5C5A54" text-anchor="end" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">200</text>
+<path d="M92 319.3H1144" stroke="#E4E0D8" stroke-width="1"/>
+<text x="80" y="324.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#5C5A54" text-anchor="end" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">300</text>
+<path d="M92 250.4H1144" stroke="#E4E0D8" stroke-width="1"/>
+<text x="80" y="255.4" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#5C5A54" text-anchor="end" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">400</text>
+<path fill="#A9A59B" d="M98.5 526.0V521.7Q98.5 517.7 102.5 517.7H116.5Q120.5 517.7 120.5 521.7V526.0Z"/>
+<text x="109.5" y="550" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#5C5A54" text-anchor="middle" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">Nov 29</text>
+<path fill="#A9A59B" d="M133.6 526.0V516.2Q133.6 512.2 137.6 512.2H151.6Q155.6 512.2 155.6 516.2V526.0Z"/>
+<path fill="#A9A59B" d="M168.7 526.0V522.4Q168.7 518.4 172.7 518.4H186.7Q190.7 518.4 190.7 522.4V526.0Z"/>
+<path fill="#A9A59B" d="M203.7 526.0V515.5Q203.7 511.5 207.7 511.5H221.7Q225.7 511.5 225.7 515.5V526.0Z"/>
+<path fill="#A9A59B" d="M238.8 526.0V519.0Q238.8 515.0 242.8 515.0H256.8Q260.8 515.0 260.8 519.0V526.0Z"/>
+<path fill="#A9A59B" d="M273.9 526.0V522.4Q273.9 518.4 277.9 518.4H291.9Q295.9 518.4 295.9 522.4V526.0Z"/>
+<path fill="#A9A59B" d="M308.9 526.0V522.4Q308.9 518.4 312.9 518.4H326.9Q330.9 518.4 330.9 522.4V526.0Z"/>
+<path fill="#A9A59B" d="M344.0 526.0V515.5Q344.0 511.5 348.0 511.5H362.0Q366.0 511.5 366.0 515.5V526.0Z"/>
+<text x="355.0" y="550" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#5C5A54" text-anchor="middle" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">Dec 6</text>
+<path fill="#A9A59B" d="M379.1 526.0V518.3Q379.1 514.3 383.1 514.3H397.1Q401.1 514.3 401.1 518.3V526.0Z"/>
+<path fill="#A9A59B" d="M414.1 526.0V518.3Q414.1 514.3 418.1 514.3H432.1Q436.1 514.3 436.1 518.3V526.0Z"/>
+<path fill="#A9A59B" d="M449.2 526.0V515.5Q449.2 511.5 453.2 511.5H467.2Q471.2 511.5 471.2 515.5V526.0Z"/>
+<path fill="#A9A59B" d="M484.3 526.0V519.0Q484.3 515.0 488.3 515.0H502.3Q506.3 515.0 506.3 519.0V526.0Z"/>
+<path fill="#A9A59B" d="M519.3 526.0V516.2Q519.3 512.2 523.3 512.2H537.3Q541.3 512.2 541.3 516.2V526.0Z"/>
+<path fill="#A9A59B" d="M554.4 526.0V518.3Q554.4 514.3 558.4 514.3H572.4Q576.4 514.3 576.4 518.3V526.0Z"/>
+<path fill="#A9A59B" d="M589.5 526.0V524.5Q589.5 520.5 593.5 520.5H607.5Q611.5 520.5 611.5 524.5V526.0Z"/>
+<path fill="#C23B4B" d="M589.5 518.5V226.9Q589.5 222.9 593.5 222.9H607.5Q611.5 222.9 611.5 226.9V518.5Z"/>
+<text x="600.5" y="550" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#5C5A54" text-anchor="middle" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">Dec 13</text>
+<path fill="#A9A59B" d="M624.5 526.0V521.7Q624.5 517.7 628.5 517.7H642.5Q646.5 517.7 646.5 521.7V526.0Z"/>
+<path fill="#C23B4B" d="M624.5 515.7V221.4Q624.5 217.4 628.5 217.4H642.5Q646.5 217.4 646.5 221.4V515.7Z"/>
+<path fill="#A9A59B" d="M659.6 526.0V515.5Q659.6 511.5 663.6 511.5H677.6Q681.6 511.5 681.6 515.5V526.0Z"/>
+<path fill="#A9A59B" d="M694.7 526.0V514.2Q694.7 510.2 698.7 510.2H712.7Q716.7 510.2 716.7 514.2V526.0Z"/>
+<path fill="#A9A59B" d="M729.7 526.0V516.2Q729.7 512.2 733.7 512.2H747.7Q751.7 512.2 751.7 516.2V526.0Z"/>
+<path fill="#A9A59B" d="M764.8 526.0V519.0Q764.8 515.0 768.8 515.0H782.8Q786.8 515.0 786.8 519.0V526.0Z"/>
+<path fill="#A9A59B" d="M799.9 526.0V523.1Q799.9 519.1 803.9 519.1H817.9Q821.9 519.1 821.9 523.1V526.0Z"/>
+<path fill="#A9A59B" d="M834.9 526.0V522.4Q834.9 518.4 838.9 518.4H852.9Q856.9 518.4 856.9 522.4V526.0Z"/>
+<text x="845.9" y="550" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#5C5A54" text-anchor="middle" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">Dec 20</text>
+<path fill="#A9A59B" d="M870.0 526.0V524.5Q870.0 520.5 874.0 520.5H888.0Q892.0 520.5 892.0 524.5V526.0Z"/>
+<path fill="#A9A59B" d="M905.1 526.0V521.7Q905.1 517.7 909.1 517.7H923.1Q927.1 517.7 927.1 521.7V526.0Z"/>
+<path fill="#A9A59B" d="M940.1 526.0V520.4Q940.1 516.4 944.1 516.4H958.1Q962.1 516.4 962.1 520.4V526.0Z"/>
+<path fill="#A9A59B" d="M975.2 526.0V522.4Q975.2 518.4 979.2 518.4H993.2Q997.2 518.4 997.2 522.4V526.0Z"/>
+<path fill="#A9A59B" d="M1010.3 526.0V523.8Q1010.3 519.8 1014.3 519.8H1028.3Q1032.3 519.8 1032.3 523.8V526.0Z"/>
+<path fill="#A9A59B" d="M1045.3 526.0V525.9Q1045.3 521.9 1049.3 521.9H1063.3Q1067.3 521.9 1067.3 525.9V526.0Z"/>
+<path fill="#A9A59B" d="M1080.4 526.0V526.0Q1080.4 525.3 1081.1 525.3H1101.7Q1102.4 525.3 1102.4 526.0V526.0Z"/>
+<text x="1091.4" y="550" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#5C5A54" text-anchor="middle" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">Dec 27</text>
+<path fill="#A9A59B" d="M1115.5 526.0V526.0Q1115.5 523.9 1117.5 523.9H1135.4Q1137.5 523.9 1137.5 526.0V526.0Z"/>
+<text x="667.0666666666667" y="252" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-size="27" fill="#1A1918" text-anchor="start" font-weight="500" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">868 repos, 573,666 stars</text>
+<text x="667.0666666666667" y="280" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-size="27" fill="#1A1918" text-anchor="start" font-weight="500" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">and 3 forks between them</text>
+<text x="667.0666666666667" y="312" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#5C5A54" text-anchor="start" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">868 different owners, each account under a week old.</text>
+<text x="667.0666666666667" y="335" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#5C5A54" text-anchor="start" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">Each repo sits between 640 and 684 stars.</text>
+<text x="797.0666666666667" y="420" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" fill="#1A1918" text-anchor="start" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">Not shown: 670 more with the same page,</text>
+<text x="797.0666666666667" y="441" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" fill="#1A1918" text-anchor="start" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">created Dec 22, waiting at 455 to 490 stars.</text>
+<path d="M916.1 452V512.2" stroke="#5C5A54" stroke-width="1.5" stroke-dasharray="6 4"/>
+<path d="M56 576H1144" stroke="#E4E0D8" stroke-width="1"/>
+<text x="56" y="603" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#5C5A54" text-anchor="start" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">Source: GitHub API, Dec 29, 2026. Data and method: github.com/ivanEremeev00/starbait</text>
+<text x="1144" y="603" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#5C5A54" text-anchor="end" font-weight="400" stroke="#FAF9F6" stroke-width="6" paint-order="stroke">TG Harbor</text>
+</svg>
