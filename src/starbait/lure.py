@@ -7,6 +7,7 @@ defanged first.
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from urllib.parse import urlsplit
 
 from .classify import Signal
@@ -21,8 +22,11 @@ CAMPAIGN_HOSTS = (
     "file-hosting[.]icu",
 )
 
+# Pages are hostile input, so every repeat is bounded or cannot overlap another. The gap excludes
+# "<" as well, so a run of unclosed <meta tags cannot make each of them scan the same text.
 _ENCODED_LINK = re.compile(
-    r"""<meta[^>]+content=["']((?:\d{2,3}\s*,\s*){10,}\d{1,3})["']""", re.IGNORECASE
+    r"""<meta\b[^<>]{0,300}?content=["']((?:\d{2,3}\s{0,8},\s{0,8}){10,2000}\d{1,3})["']""",
+    re.IGNORECASE,
 )
 _SPLIT_IEX = re.compile(r"""['"]i['"]\s*\+\s*['"]e['"]\s*\+\s*['"]x['"]""", re.IGNORECASE)
 _LINK = re.compile(r"https?://[^\s\"'<>)\]]+", re.IGNORECASE)
@@ -65,27 +69,36 @@ def decode_link(text: str) -> str | None:
 
 
 def page_findings(text: str) -> list[Signal]:
-    """Findings for a published page (HTML or its script)."""
+    """Findings for one file of a published page (HTML or a script), none of them decisive yet."""
     found = []
     link = decode_link(text)
     if link:
         host = re.sub(r"[^a-z0-9.-]", "", _host(link))[:80]
-        found.append(
-            Signal("hidden_install_link", f"page hides a link to {defang(host)}", decisive=True)
-        )
+        found.append(Signal("hidden_install_link", f"page hides a link to {defang(host)}"))
     if _SPLIT_IEX.search(text):
         found.append(
             Signal(
                 "obfuscated_command",
-                "page builds a download-and-run PowerShell command with its keyword split up",
-                decisive=True,
+                "page contains a PowerShell run keyword split into pieces",
             )
         )
     lowered = text.lower()
     hosts = [h for h in CAMPAIGN_HOSTS if h.replace("[.]", ".") in lowered]
     if hosts:
-        found.append(Signal("campaign_host", "page refers to " + ", ".join(hosts), decisive=True))
+        found.append(Signal("campaign_host", "page refers to " + ", ".join(hosts)))
     return found
+
+
+def corroborate(found: list[Signal]) -> list[Signal]:
+    """Merge findings from every file of a page. Two different kinds together are decisive.
+
+    One kind alone is not: an article about the campaign may name a host or quote the split
+    keyword. All 1,538 published lures have at least two kinds.
+    """
+    unique: dict[str, Signal] = {}
+    for signal in found:
+        unique.setdefault(signal.id, signal)
+    return [replace(s, decisive=len(unique) >= 2) for s in unique.values()]
 
 
 def readme_findings(text: str) -> list[Signal]:

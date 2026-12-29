@@ -19,6 +19,7 @@ MAX_WATCHERS = 2
 FRESH_OWNER_DAYS = 30  # owner account age when the repository was created
 FAST_REPO_DAYS = 180
 FAST_STARS_PER_DAY = 5.0
+PAGE_FINDINGS = {"hidden_install_link", "obfuscated_command", "campaign_host"}
 
 
 @dataclass(frozen=True)
@@ -114,6 +115,9 @@ def signals(facts: Facts, now: datetime) -> list[Signal]:
 def tier(found: list[Signal]) -> str:
     """HIGH needs a lure page, or all four popularity and identity signals at once.
 
+    A lure page means two different page findings. One is ANOMALY: an article about the campaign
+    can contain it.
+
     A low fork count alone is never more than ANOMALY: awesome-lists, mirrors, datasets and
     book repositories legitimately collect stars without forks.
     """
@@ -122,6 +126,8 @@ def tier(found: list[Signal]) -> str:
         return HIGH
     if {"near_zero_forks", "no_watchers", "fast_stars", "fresh_owner"} <= ids:
         return HIGH
+    if ids & PAGE_FINDINGS:
+        return ANOMALY
     if "near_zero_forks" in ids:
         return ANOMALY
     if {"no_watchers", "fast_stars", "fresh_owner"} <= ids:

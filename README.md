@@ -49,11 +49,17 @@ Before Claude Code runs `git clone`, `gh repo clone`, `uvx --from git+…`, `npx
 | Nothing unusual | Silent. Your normal permission rules apply. |
 | Statistical anomaly | The command runs, with a note to you and to Claude. |
 | Strong inflation signals, no other evidence | Claude Code asks you first. |
-| A lure page, or a repo in the published list | Blocked, with the reason. |
+| One sign of a lure page | Claude Code asks you first. An article about the campaign can contain the same text. |
+| Two different signs of a lure page, or a repo in the published list | Blocked, with the reason. |
 | GitHub is slow, down, or rate limiting | The command runs, with a note that nothing was checked. |
+| The repository is private or does not exist | Silent. There is nothing public to check. |
 
 The hook gives up after 3 seconds and caches answers for a day. To allow a repository you trust, set
 `"env": { "STARBAIT_ALLOW": "owner/repo" }` in the same settings file.
+
+**In CI and other headless runs, use `starbait hook-check --mode warn`.** `claude -p` has nobody to ask,
+so Claude Code treats "ask" as a denial, and an honest project with unusual numbers would be blocked. With `warn`
+nothing is blocked, not even a listed repository: the findings are passed on as a note.
 
 ### Cursor, Antigravity, OpenClaw and other agents
 
@@ -88,8 +94,8 @@ in 2026, so starbait does not look at who starred a repository. It uses what is 
 | Tier | Meaning |
 |---|---|
 | `OK` | None of the combinations below. It does not mean safe. |
-| `ANOMALY` | Unusual numbers. Often innocent. |
-| `HIGH_RISK_INFLATION` | A lure page, or all four statistical signals together. |
+| `ANOMALY` | Unusual numbers, or one sign of a lure page. Often innocent. |
+| `HIGH_RISK_INFLATION` | Two different signs of a lure page, a repo in the published list, or all four statistical signals together. |
 
 ## An anomaly is not proof
 
@@ -103,6 +109,8 @@ in 2026, so starbait does not look at who starred a repository. It uses what is 
   [BleepingComputer](https://www.bleepingcomputer.com/news/security/hackers-flood-github-with-fake-windows-apps-in-clickfix-attacks/)
   and [AIR Security](https://www.air.security/blog-posts/the-naughty-list), who analysed files from
   one of the two hosts.
+- **A write-up can still be blocked.** A page that contains two of the signs, such as a campaign host in
+  working form and the split-up command, looks like a lure to starbait. Add it to `STARBAIT_ALLOW`.
 - **A command that hides its target gets past the hook.** It reads ordinary commands. It is not a
   sandbox.
 
@@ -121,7 +129,7 @@ reproducible method, and a check that runs before the clone.
 ```bash
 uv run pytest
 uv run ruff check .
-uv run python scripts/verify_report.py   # recomputes every published number
+uv run python scripts/verify_report.py   # recomputes the numbers that come from the data files
 ```
 
 Code is MIT. The data is [CC BY 4.0](data/README.md).

@@ -13,7 +13,8 @@ from .classify import Facts, Signal
 from .github import Client, GitHubError, NotFound
 
 RECENT_DAYS = 180
-MAX_SCRIPTS = 4
+MAX_SCRIPTS = 8
+MAX_SCRIPT_BYTES = 300_000
 
 
 @dataclass
@@ -34,25 +35,35 @@ def is_known_lure(repo: str) -> bool:
     return repo.lower() in known_lures()
 
 
-def _page_findings(client: Client, repo: str) -> list[Signal]:
-    """Read the source of the repository's GitHub Pages site, as text, through the API."""
+def _page_findings(client: Client, repo: str) -> tuple[list[Signal], str | None]:
+    """Read the source of the repository's GitHub Pages site, as text, through the API.
+
+    Stops as soon as two different findings agree. If a later file cannot be read, the findings
+    so far are kept and the reason is returned with them.
+    """
     folder = "docs/"
     html = client.text(repo, "docs/index.html")
     if html is None:
         folder = ""
         html = client.text(repo, "index.html")
     if html is None:
-        return []
-    found = lure.page_findings(html)
-    if found:
-        return found
-    for entry in client.listing(repo, f"{folder}assets")[:40]:
-        name = str(entry.get("name", ""))
-        if name.endswith(".js") and entry.get("size", 0) <= 300_000:
-            found = lure.page_findings(client.text(repo, f"{folder}assets/{name}") or "")
-            if found:
-                return found
-    return []
+        return [], None
+    found = lure.corroborate(lure.page_findings(html))
+    try:
+        scripts = [
+            entry["name"]
+            for entry in client.listing(repo, f"{folder}assets")
+            if str(entry.get("name", "")).endswith(".js")
+            and entry.get("size", 0) <= MAX_SCRIPT_BYTES
+        ]
+        for name in scripts[:MAX_SCRIPTS]:
+            if len(found) >= 2:
+                break
+            script = client.text(repo, f"{folder}assets/{name}") or ""
+            found = lure.corroborate(found + lure.page_findings(script))
+    except GitHubError as error:
+        return found, str(error)
+    return found, None
 
 
 def inspect(repo: str, client: Client, *, deep: bool = True, now: datetime | None = None) -> Result:
@@ -104,7 +115,9 @@ def inspect(repo: str, client: Client, *, deep: bool = True, now: datetime | Non
                 facts.owner_created_at = classify.parse_time(value["created_at"])
                 facts.owner_followers = value.get("followers")
             elif key == "page":
-                facts.page_findings = value
+                facts.page_findings, problem = value
+                if problem:
+                    incomplete.append(f"page: {problem}")
             elif key == "readme":
                 facts.readme_findings = value
             else:

@@ -1,4 +1,4 @@
-"""Recompute every number used in README.md and REPORT.md from the CSV files in data/.
+"""Recompute the numbers in README.md and REPORT.md that come from the CSV files in data/.
 
     python scripts/verify_report.py
 

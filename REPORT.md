@@ -1,4 +1,4 @@
-# 868 of the 1,284 new GitHub repos with 500+ stars are one fake-install campaign
+# 68% of new GitHub repos with 500+ stars this month are one fake-install campaign
 
 Ivan Eremeev, TG Harbor. Data collected December 29, 2026, 00:24 to 00:52 UTC. Suspicious addresses are
 defanged. Do not open them.
@@ -28,7 +28,7 @@ We did not discover this campaign.
 |---|---|---|
 | Nov 30 | [Upstar](https://dev.to/alone225/214-github-accounts-39-minutes-215-fake-windows-apps-2dl4) | 214 accounts and 215 fake Windows apps, with the same "Open reference page" button. Updated Dec 7 with 267 and 460 more. |
 | Dec 7 | [BleepingComputer](https://www.bleepingcomputer.com/news/security/hackers-flood-github-with-fake-windows-apps-in-clickfix-attacks/) | The command fetched a script from `file-installer[.]cc`, which installed an infostealer. |
-| Dec 9 | [SafeDep](https://safedep.io/blog/github-clickfix-cheat-campaign) | A different campaign: 171 fake cheats and cracks that use the same clipboard trick. |
+| Dec 9 | [SafeDep](https://safedep.io/blog/github-clickfix-cheat-campaign) | 171 fake cheats and cracks that use the same clipboard trick. We think this is a different campaign; SafeDep does not say so. |
 | Dec 26 | [AIR Security](https://www.air.security/blog-posts/the-naughty-list) | At least 1,438 live projects in this farm on Dec 25, the hidden `install-link` tag, and the group's first malicious AI agent skills. |
 
 Upstar's [public blocklist](https://upstar.dev/blocklist.json), generated at 00:31 UTC on December 29,
@@ -107,7 +107,7 @@ suspicious download.
 | `file-installer[.]cc` | 436 | Infostealer (BleepingComputer, Dec 7); remote-control bot (AIR Security, Dec 26). |
 
 The two hosts are connected. The page history shows that 1,016 of the 1,102 repositories used
-`file-installer[.]cc` in the previous version of the page. The new address also keeps the path
+`file-installer[.]cc` in an earlier version of the page. The new address also keeps the path
 `/v1/6b9ajgy63r`, which AIR Security had published as an indicator for the old one.
 
 **We did not download what either host serves today.** AIR Security and
@@ -164,9 +164,9 @@ statistics alone, but that shows it describes this campaign, not that it will ca
 | Established lists, mirrors, books, dotfiles and mid-size projects | 798 | 0 | 5 |
 
 The second group comes from the top of eight GitHub searches, so it is not a random sample. None of the
-416 has the install page. **We have no evidence of wrongdoing by the 36 flagged controls,** and we do not
-name them here. A project can gain stars quickly, from a new account, with few forks, for honest
-reasons.
+416 has the install page. **We have no evidence of wrongdoing by the 36 flagged controls.** They are not
+named in this report, but the data files and the scan output include them. A project can gain stars quickly,
+from a new account, with few forks, for honest reasons.
 
 **The counts are a snapshot.**
 
@@ -192,7 +192,7 @@ git clone https://github.com/ivanEremeev00/starbait && cd starbait
 # the headline: 868 of 1,284
 uv run starbait scan-trending --from-csv data/github-500plus-2026-12-29.csv
 
-# every number that comes from the data files
+# the numbers that come from the data files
 python scripts/verify_report.py
 
 # the chart

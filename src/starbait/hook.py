@@ -6,7 +6,11 @@ Contract:
   * HIGH_RISK_INFLATION with direct evidence (a lure page, or the known list): deny.
   * HIGH_RISK_INFLATION on statistics alone: ask, because a real project can look like this.
     --mode deny, ask or warn overrides both.
-  * ANOMALY, or the check could not run: let the command through and say so.
+  * One page finding on its own: ask, because an article about the campaign can contain it.
+    --mode deny still only asks; --mode warn lets it through with a note.
+  * Any other ANOMALY, or the check could not run: let the command through and say so.
+
+Headless `claude -p` has nobody to ask, so Claude Code treats "ask" as a denial there.
 """
 
 from __future__ import annotations
@@ -17,7 +21,7 @@ import threading
 from collections.abc import Callable
 from typing import Any
 
-from .classify import ANOMALY, HIGH
+from .classify import ANOMALY, HIGH, PAGE_FINDINGS
 
 DEADLINE_SECONDS = 3.0
 MAX_REPOS = 5
@@ -49,6 +53,7 @@ def check_repo(repo: str) -> dict:
     verdict = {
         "tier": result.tier,
         "decisive": any(s.decisive for s in result.signals),
+        "page": any(s.id in PAGE_FINDINGS for s in result.signals),
         "signals": [s.detail for s in result.signals],
     }
     if not result.incomplete:
@@ -77,11 +82,12 @@ def evaluate(
     if not isinstance(command, str) or "/" not in command:
         return None
 
-    from .commands import extract_repos
+    from .commands import scan
 
     allowed = _allowed()
-    repos = [r for r in extract_repos(command) if r.lower() not in allowed]
-    if not repos:
+    names, too_long = scan(command)
+    repos = [r for r in names if r.lower() not in allowed]
+    if not repos and not too_long:
         return None
     skipped = repos[MAX_REPOS:]
     repos = repos[:MAX_REPOS]
@@ -105,35 +111,48 @@ def evaluate(
 
     results = {r: verdicts.get(r, {"error": f"no answer within {deadline:g}s"}) for r in repos}
     high = {r: v for r, v in results.items() if v.get("tier") == HIGH}
+    single = {r: v for r, v in results.items() if v.get("tier") == ANOMALY and v.get("page")}
     notes = [
         f"{r} looks unusual ({'; '.join(v['signals'])}). An anomaly is not proof of fraud."
         for r, v in results.items()
-        if v.get("tier") == ANOMALY
+        if v.get("tier") == ANOMALY and not v.get("page")
     ]
     notes += [f"{r} was NOT checked: {v['error']}." for r, v in results.items() if "error" in v]
     notes += [f"{r} was NOT checked: too many repositories in one command." for r in skipped]
+    if too_long:
+        notes.append("The end of this very long command was NOT checked.")
 
     output: dict[str, Any] = {}
-    if high:
-        reason = " ".join(
-            f"starbait: {r} is {HIGH}: {'; '.join(v['signals'])}." for r, v in high.items()
-        )
+    if high or single:
+        decisive = any(v.get("decisive") for v in high.values())
         if mode == "auto":
-            mode = "deny" if any(v.get("decisive") for v in high.values()) else "ask"
-        if mode == "ask":
-            reason += " These are statistical signals, not proof of fraud."
-        reason += (
-            " Do not fetch it another way. Tell the user what was found and look for the"
-            " project's official repository. If the user trusts it, they can add it to"
-            " STARBAIT_ALLOW in their own settings."
+            mode = "deny" if decisive else "ask"
+        elif mode == "deny" and not high:
+            mode = "ask"
+        parts = [f"{r} is {HIGH}: {'; '.join(v['signals'])}." for r, v in high.items()]
+        if high and not decisive:
+            parts.append("These are statistical signals, not proof of fraud.")
+        parts += [
+            f"{r} has one sign of a lure page ({'; '.join(v['signals'])}). An article about the"
+            " campaign can contain the same text, so this is not proof."
+            for r, v in single.items()
+        ]
+        if high:
+            parts.append(
+                "Do not fetch it another way. Tell the user what was found and look for the"
+                " project's official repository."
+            )
+        parts.append(
+            "If the user trusts it, they can add it to STARBAIT_ALLOW in their own settings."
         )
+        reason = " ".join(parts)
         if mode == "warn":
             notes.insert(0, reason)
         else:
             output["hookSpecificOutput"] = {
                 "hookEventName": "PreToolUse",
                 "permissionDecision": mode,
-                "permissionDecisionReason": reason,
+                "permissionDecisionReason": f"starbait: {reason}",
             }
     if notes:
         output["systemMessage"] = "starbait: " + " ".join(notes)

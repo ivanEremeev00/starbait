@@ -67,7 +67,7 @@ def build() -> str:
         f'<title id="t">{len(cluster)} of {len(rows):,} new GitHub repositories with 500 or more '
         "stars were created in one 24-hour window</title>",
         '<desc id="d">Column chart by creation date, November 29 to December 28, 2026. A typical '
-        f"day has about 14 repositories. December 13 has {lure['2026-12-13']} and December 14 has "
+        f"day has 13 repositories. December 13 has {lure['2026-12-13']} and December 14 has "
         f"{lure['2026-12-14']} from one cluster.</desc>",
         f'<rect width="1200" height="630" fill="{PAPER}"/>',
         text(56, 70, f"{len(cluster)} of {len(rows):,} new GitHub repos with 500+ stars",

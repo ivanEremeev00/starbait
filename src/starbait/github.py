@@ -14,6 +14,7 @@ from . import __version__
 
 API = "https://api.github.com"
 MAX_BYTES = 2_000_000
+MAX_TEXT_BYTES = 512_000  # file contents are searched for patterns, so keep them small
 
 
 class GitHubError(Exception):
@@ -57,7 +58,7 @@ class Client:
     def from_env(cls, timeout: float = 5.0) -> Client:
         return cls(os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN"), timeout)
 
-    def _get(self, path: str, accept: str) -> tuple[bytes, Any]:
+    def _get(self, path: str, accept: str, limit: int = MAX_BYTES) -> tuple[bytes, Any]:
         headers = {
             "Accept": accept,
             "User-Agent": f"starbait/{__version__}",
@@ -68,7 +69,7 @@ class Client:
         request = urllib.request.Request(API + path, headers=headers)
         try:
             with self._opener.open(request, timeout=self.timeout) as response:
-                return response.read(MAX_BYTES), response.headers
+                return response.read(limit), response.headers
         except urllib.error.HTTPError as error:
             error.close()
             if error.code in (404, 451):
@@ -110,7 +111,9 @@ class Client:
     def text(self, repo: str, path: str) -> str | None:
         try:
             body, _ = self._get(
-                f"/repos/{repo}/contents/{quote(path)}", "application/vnd.github.raw+json"
+                f"/repos/{repo}/contents/{quote(path)}",
+                "application/vnd.github.raw+json",
+                MAX_TEXT_BYTES,
             )
         except NotFound:
             return None
@@ -118,7 +121,9 @@ class Client:
 
     def readme(self, repo: str) -> str | None:
         try:
-            body, _ = self._get(f"/repos/{repo}/readme", "application/vnd.github.raw+json")
+            body, _ = self._get(
+                f"/repos/{repo}/readme", "application/vnd.github.raw+json", MAX_TEXT_BYTES
+            )
         except NotFound:
             return None
         return body.decode("utf-8", "replace")

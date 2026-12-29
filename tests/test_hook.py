@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 import pytest
-from conftest import LURE_PAGE, NOW, FakeClient, repo_routes
+from conftest import LURE, LURE_PAGE, NOW, FakeClient, repo_routes
 
 from starbait import cache, cli, hook
 from starbait.github import GitHubError, NotFound, RateLimited
@@ -15,6 +15,7 @@ from starbait.github import GitHubError, NotFound, RateLimited
 HIGH_LURE = {"tier": "HIGH_RISK_INFLATION", "decisive": True, "signals": ["page hides a link"]}
 HIGH_STATS = {"tier": "HIGH_RISK_INFLATION", "decisive": False, "signals": ["661 stars, 0 forks"]}
 ODD = {"tier": "ANOMALY", "decisive": False, "signals": ["low forks"]}
+ONE_FINDING = {**ODD, "page": True, "signals": ["page refers to a host"]}
 FINE = {"tier": "OK", "decisive": False, "signals": []}
 
 
@@ -64,6 +65,33 @@ def test_warnings_do_not_decide(verdict, mode):
     assert "permissionDecision" not in out["hookSpecificOutput"]
 
 
+@pytest.mark.parametrize(
+    "mode,decision", [("auto", "ask"), ("ask", "ask"), ("deny", "ask"), ("warn", None)]
+)
+def test_one_page_finding_is_never_denied(mode, decision):
+    out = decide(ONE_FINDING, mode)
+    assert out["hookSpecificOutput"].get("permissionDecision") == decision
+    assert "not proof" in json.dumps(out) and "HIGH_RISK" not in json.dumps(out)
+
+
+def test_ask_mode_does_not_call_direct_evidence_statistical():
+    reason = decide(HIGH_LURE, "ask")["hookSpecificOutput"]["permissionDecisionReason"]
+    assert "page hides a link" in reason and "statistical" not in reason
+
+
+@pytest.mark.parametrize("verdict", [HIGH_LURE, HIGH_STATS, ONE_FINDING, ODD])
+@pytest.mark.parametrize("mode", ["auto", "ask", "deny", "warn"])
+def test_messages_are_prefixed_once(verdict, mode):
+    out = decide(verdict, mode)
+    specific = out["hookSpecificOutput"]
+    for text in (
+        out.get("systemMessage"),
+        specific.get("permissionDecisionReason"),
+        specific.get("additionalContext"),
+    ):
+        assert text is None or (text.startswith("starbait: ") and text.count("starbait:") == 1)
+
+
 @pytest.mark.parametrize("error", [RateLimited("limit"), GitHubError("down"), RuntimeError("bug")])
 def test_errors_fail_open_and_say_so(error):
     def broken(repo):
@@ -99,6 +127,21 @@ def test_too_many_repositories_are_disclosed():
     command = " && ".join(f"git clone https://github.com/a/r{i}" for i in range(7))
     out = hook.evaluate(payload(command), checker=lambda r: FINE)
     assert "a/r5 was NOT checked" in out["systemMessage"]
+
+
+def test_multi_line_clone_of_a_listed_repository_is_denied():
+    for end in ("\\\n", "\\\r\n", "`\n"):
+        data = payload(f"git clone {end}  https://github.com/coolworks2008/tibco-statistica")
+        assert hook.evaluate(data)["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+
+def test_very_long_command_is_read_in_part_and_disclosed():
+    long = "echo " + "a/b " * 20_000
+    assert "NOT checked" in hook.evaluate(payload(long), checker=None)["systemMessage"]
+    data = payload("git clone https://github.com/acme/tool; " + long)
+    out = decide(HIGH_LURE, data=data)
+    assert out["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert "NOT checked" in out["systemMessage"]
 
 
 @pytest.mark.parametrize(
@@ -142,12 +185,18 @@ def test_known_lure_needs_no_network():
 
 
 def test_live_verdict_is_cached(monkeypatch):
-    client = FakeClient(repo_routes(pages=True, page=LURE_PAGE))
+    client = FakeClient(repo_routes(**LURE))
     patch_client(monkeypatch, client)
     first = hook.check_repo("acme/tool")
     calls = len(client.calls)
     assert hook.check_repo("Acme/Tool") == first
     assert first["decisive"] and len(client.calls) == calls
+
+
+def test_live_check_with_one_finding_asks(monkeypatch):
+    patch_client(monkeypatch, FakeClient(repo_routes(pages=True, page=LURE_PAGE)))
+    for _ in range(2):  # live, then from the cache
+        assert hook.evaluate(CLONE)["hookSpecificOutput"]["permissionDecision"] == "ask"
 
 
 def test_incomplete_check_is_not_cached_as_ok(monkeypatch):

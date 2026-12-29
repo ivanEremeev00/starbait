@@ -41,7 +41,13 @@ _NODE_RUNNERS = {"npx", "pnpx", "bunx"}
 _NODE_MANAGERS = {"npm", "pnpm", "yarn", "bun"}
 _NODE_INSTALLS = {"install", "i", "add", "dlx", "exec", "x", "create", "ci"}
 
-_HEREDOC = re.compile(r"^(?P<head>.*?)<<-?\s*(['\"]?)(?P<tag>\w+)\2(?P<rest>[^\n]*)$", re.MULTILINE)
+MAX_COMMAND = 64_000  # characters left after heredoc bodies are removed
+
+# A backslash (sh) or a space and backtick (PowerShell) at the end of a line continues the command.
+# The join is remembered as a NUL, which no real command contains, because a comment ends there.
+_JOIN = "\0"
+_CONTINUED = re.compile(r"(?<!\\)((?:\\\\)*)\\\r?\n|(?<=[ \t])`\r?\n")
+_HEREDOC = re.compile(r"(?<!<)<<(?!<)-?[ \t]*\\?(['\"]?)([A-Za-z_][\w.-]*)\1")
 _SUBSHELL = re.compile(r"\$\(([^()]*)\)|`([^`]*)`")
 
 
@@ -78,21 +84,39 @@ def _positional(tokens: list[str]) -> list[str]:
     return [t for t in tokens if not t.startswith("-")]
 
 
+def _join_lines(command: str) -> str:
+    """Join continued lines, so `git clone \\` and the address on the next line stay together."""
+
+    def join(match: re.Match[str]) -> str:
+        if match[1] is None:
+            start = command.rfind("\n", 0, match.start()) + 1
+            if command.count("`", start, match.start()) % 2:
+                return match[0]  # this backtick closes a command substitution
+        return (match[1] or "") + _JOIN
+
+    return _CONTINUED.sub(join, command)
+
+
 def _drop_heredocs(command: str) -> str:
     """Remove heredoc bodies, which are usually file contents, unless a shell reads them."""
-    while True:
-        for match in _HEREDOC.finditer(command):
-            words = set(re.findall(r"[\w.-]+", match["head"] + match["rest"]))
-            if words & (_SHELLS | {"ssh"}):
-                continue
-            end = re.compile(rf"^\s*{re.escape(match['tag'])}\s*$", re.MULTILINE).search(
-                command, match.end()
-            )
-            stop = end.end() if end else len(command)
-            command = command[: match.start()] + match["head"] + match["rest"] + command[stop:]
-            break
-        else:
-            return command
+    lines = command.split("\n")
+    ends = [line.rpartition(_JOIN)[2].strip() for line in lines]
+    last = {text: i for i, text in enumerate(ends)}
+    kept = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        i += 1
+        tags = [m[2] for m in _HEREDOC.finditer(line)]
+        if tags and not set(re.findall(r"[\w.-]+", line)) & (_SHELLS | {"ssh"}):
+            line = _HEREDOC.sub("", line)
+            for tag in tags:
+                if last.get(tag, -1) >= i:  # an unfinished heredoc hides nothing
+                    while ends[i] != tag:
+                        i += 1
+                    i += 1
+        kept.append(line)
+    return "\n".join(kept)
 
 
 def _segments(command: str) -> list[list[str]]:
@@ -108,6 +132,15 @@ def _segments(command: str) -> list[list[str]]:
     segments: list[list[str]] = [[]]
     comment = False
     for token in tokens:
+        if _JOIN in token:
+            before, _, after = token.rpartition(_JOIN)
+            if comment or before.startswith("#") or any(t[0] == "#" for t in segments[-1] if t):
+                comment = False
+                segments.append([])
+                token = after
+            token = token.replace(_JOIN, "")
+            if not token:
+                continue
         if token and set(token) <= set(";&|()\n"):
             comment = comment and "\n" not in token
             segments.append([])
@@ -182,20 +215,33 @@ def _node(program: str, args: list[str]) -> list[str]:
     return [n for t in candidates for n in _short(t)]
 
 
-def extract_repos(command: str, _depth: int = 0) -> list[str]:
+def scan(command: str) -> tuple[list[str], bool]:
+    """Return owner/repo names in order, and whether the command was too long to read fully."""
+    command = _drop_heredocs(_join_lines(command.replace(_JOIN, "")))
+    unique: dict[str, str] = {}
+    for name in _extract(command[:MAX_COMMAND], 0):
+        unique.setdefault(name.lower(), name)
+    return list(unique.values()), len(command) > MAX_COMMAND
+
+
+def extract_repos(command: str) -> list[str]:
     """Return owner/repo names in order, without duplicates."""
-    if _depth > 3:
+    return scan(command)[0]
+
+
+def _extract(command: str, depth: int) -> list[str]:
+    if depth > 3:
         return []
     found: list[str] = []
-    for tokens in _segments(_drop_heredocs(command) if _depth == 0 else command):
+    for tokens in _segments(command):
         for token in tokens:
             for match in _SUBSHELL.finditer(token):
-                found += extract_repos(match[1] or match[2] or "", _depth + 1)
+                found += _extract(match[1] or match[2] or "", depth + 1)
         program, args = _program(tokens)
         if program in _SHELLS:
             for arg in args:
                 if " " in arg:
-                    found += extract_repos(arg, _depth + 1)
+                    found += _extract(arg, depth + 1)
         elif program == "git":
             found += _git(args)
         elif program == "gh":
@@ -206,7 +252,4 @@ def extract_repos(command: str, _depth: int = 0) -> list[str]:
             elif program == "claude" and {"marketplace", "add"} <= set(args):
                 found += [n for t in args[-1:] for n in _short(t)]
             found += _from_urls(args)
-    unique: dict[str, str] = {}
-    for name in found:
-        unique.setdefault(name.lower(), name)
-    return list(unique.values())
+    return found

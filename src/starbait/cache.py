@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 TTL_SECONDS = 24 * 3600
-VERSION = 1
+VERSION = 2
 
 
 def _path(repo: str) -> Path:

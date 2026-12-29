@@ -1,12 +1,13 @@
 import csv
+import time
 from pathlib import Path
 
 import pytest
-from conftest import LURE_PAGE, NOW, FakeClient, encode, repo_routes, stamp
+from conftest import LURE, LURE_PAGE, LURE_SCRIPT, NOW, FakeClient, encode, repo_routes, stamp
 
 from starbait import classify, lure
 from starbait.classify import ANOMALY, HIGH, OK
-from starbait.github import GitHubError
+from starbait.github import MAX_TEXT_BYTES, GitHubError
 from starbait.inspect import inspect, is_known_lure
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -59,18 +60,90 @@ def test_small_repository_is_ok():
 
 
 def test_lure_page_is_decisive_even_with_healthy_numbers():
-    result, _ = run(pages=True, page=LURE_PAGE)
+    result, _ = run(**LURE)
     assert result.tier == HIGH
+    decisive = {s.id for s in result.signals if s.decisive}
+    assert decisive == {"hidden_install_link", "obfuscated_command"}
     detail = next(s.detail for s in result.signals if s.id == "hidden_install_link")
     assert "lure[.]example[.]test" in detail
     assert "https://" not in detail
 
 
-def test_lure_command_in_page_script():
-    script = "CONFIG.cmd = `(irm '${u}')|&('i'+'e'+'x')`;"
+def live(host):
+    return host.replace("[.]", ".")
+
+
+HOST = live(lure.CAMPAIGN_HOSTS[0])
+
+
+def test_lure_with_host_and_command_in_its_script():
+    script = f"const u = 'https://{HOST}/v1/x'; {LURE_SCRIPT}"
     result, _ = run(pages=True, page="<html></html>", scripts={"app.1.js": script})
-    assert ids(result) >= {"obfuscated_command"}
+    assert ids(result) >= {"campaign_host", "obfuscated_command"}
     assert result.tier == HIGH
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        f"<p>The campaign used {HOST} to serve its script.</p>",
+        "<li>" + "</li><li>".join(live(h) for h in lure.CAMPAIGN_HOSTS) + "</li>",
+        "<p>Search page sources for <code>'i'+'e'+'x'</code>.</p>",
+        LURE_PAGE,
+    ],
+    ids=["names a host", "blocklist", "quotes the command", "hidden link"],
+)
+def test_one_page_finding_is_an_anomaly_and_never_decisive(page):
+    """A write-up or a blocklist may contain any one of these."""
+    result, _ = run(pages=True, page=page, scripts={"site.js": page})
+    assert result.tier == ANOMALY
+    assert len(ids(result) & classify.PAGE_FINDINGS) == 1
+    assert not any(s.decisive for s in result.signals)
+
+
+def test_scripts_are_read_until_two_findings_agree():
+    scripts = {"a.js": "1", "b.js": LURE_SCRIPT, "c.js": "2"}
+    result, client = run(pages=True, page=LURE_PAGE, scripts=scripts)
+    assert result.tier == HIGH
+    assert [c[-4:] for c in client.calls if c.endswith(".js")] == ["a.js", "b.js"]
+
+
+def test_number_of_scripts_read_is_limited():
+    result, client = run(pages=True, page="", scripts={f"{i}.js": "1" for i in range(50)})
+    assert result.tier == OK
+    assert sum(c.endswith(".js") for c in client.calls) == 8
+
+
+def test_page_finding_survives_a_failed_script_lookup():
+    failed = {"/repos/acme/tool/contents/docs/assets": GitHubError("boom")}
+    result, _ = run(pages=True, page=LURE_PAGE, **failed)
+    assert "hidden_install_link" in ids(result) and result.tier == ANOMALY
+    assert result.incomplete == ["page: boom"]
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        "<meta " * 50_000,
+        "<meta content=" * 22_000,
+        "<meta content='" + "11," * 100_000,
+        "<meta content='11" + " " * 300_000,
+        ("<meta " + "content='11," * 25) * 1_000,
+        "'i'" + " " * 300_000,
+        "'i' + " * 50_000,
+    ],
+)
+def test_hostile_page_is_searched_quickly(page):
+    """The hook's deadline cannot interrupt a running regular expression."""
+    assert len(page) >= 290_000
+    started = time.perf_counter()
+    assert lure.page_findings(page) == []
+    assert time.perf_counter() - started < 0.5
+
+
+def test_only_the_start_of_a_huge_page_is_read():
+    client = FakeClient(repo_routes(pages=True, page="x" * 3_000_000))
+    assert len(client.text("acme/tool", "docs/index.html")) == MAX_TEXT_BYTES < 600_000
 
 
 def test_ordinary_pages_site_is_ok():

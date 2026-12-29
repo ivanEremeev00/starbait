@@ -1,6 +1,8 @@
+import time
+
 import pytest
 
-from starbait.commands import extract_repos
+from starbait.commands import MAX_COMMAND, extract_repos, scan
 
 FETCHES = [
     ("git clone https://github.com/acme/tool", ["acme/tool"]),
@@ -53,6 +55,24 @@ FETCHES = [
     ("if true; then git clone https://github.com/acme/tool; fi", ["acme/tool"]),
     ("bash <<'EOF'\ngit clone https://github.com/acme/tool\nEOF", ["acme/tool"]),
     ("echo it's fine; git clone https://github.com/acme/tool", ["acme/tool"]),
+    ("git clone \\\n  https://github.com/acme/tool", ["acme/tool"]),
+    ("git clone \\\r\n  https://github.com/acme/tool", ["acme/tool"]),
+    ("git clone `\n  https://github.com/acme/tool", ["acme/tool"]),
+    ("git clone `\r\n  https://github.com/acme/tool", ["acme/tool"]),
+    (
+        "git \\\n  clone \\\n  --depth 1 \\\n  https://github.com/acme/tool \\\n  dest",
+        ["acme/tool"],
+    ),
+    ("git clone https://github.com/acme/\\\ntool", ["acme/tool"]),
+    ("bash -c 'git clone \\\n https://github.com/acme/tool'", ["acme/tool"]),
+    ("true && \\\ngit clone https://github.com/acme/tool", ["acme/tool"]),
+    ("# note \\\ngit clone https://github.com/acme/tool", ["acme/tool"]),
+    ("ls # note \\\ngit clone https://github.com/acme/tool", ["acme/tool"]),
+    ("echo a\\\\\ngit clone https://github.com/acme/tool", ["acme/tool"]),
+    ('echo "`git clone https://github.com/acme/tool `\nx"', ["acme/tool"]),
+    ("cat <<< hello\ngit clone https://github.com/acme/tool", ["acme/tool"]),
+    ("cat <<'A' \\\n > f\ntext \\\nA\ngit clone https://github.com/acme/tool", ["acme/tool"]),
+    ("cat <<A <<B\n1\nA\n2\nB\ngit clone https://github.com/acme/tool", ["acme/tool"]),
     (
         "git clone https://github.com/a/b & git clone https://github.com/c/d; "
         "git clone https://github.com/A/B",
@@ -74,6 +94,8 @@ NOT_FETCHES = [
     "gh pr view 12 -R acme/tool",
     "gh issue list --repo acme/tool",
     "cat > README.md <<'EOF'\ngit clone https://github.com/acme/tool\nEOF",
+    "echo git clone \\\n  https://github.com/acme/tool",
+    "cat > a.md <<EOF && \\\n  ls\ngit clone https://github.com/acme/tool\nEOF",
     "npm run build",
     "npm install left-pad",
     "npm install @acme/tool",
@@ -101,3 +123,20 @@ def test_ignores_everything_else(command):
 def test_survives_hostile_input():
     for command in ("'" * 501, "$(" * 300, "git clone " + "a/" * 5000, "<<A " * 200, "\x00\n|&;"):
         assert isinstance(extract_repos(command), list)
+
+
+@pytest.mark.parametrize(
+    "unit", ["<<A ", "<<A\n", "$(", "`", "\\\n", " `\n", "'", "a/b ", "git ;", "#"]
+)
+def test_long_commands_are_read_quickly(unit):
+    command = unit * (400_000 // len(unit))
+    started = time.perf_counter()
+    scan(command)
+    assert time.perf_counter() - started < 1
+
+
+def test_only_text_outside_heredocs_counts_towards_the_limit():
+    body = "git clone https://github.com/a/b\n" * 10_000
+    command = f"cat > f <<'EOF'\n{body}EOF\ngit clone https://github.com/acme/tool"
+    assert scan(command) == (["acme/tool"], False)
+    assert scan("x" * MAX_COMMAND + " y")[1]
