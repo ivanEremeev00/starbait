@@ -3,6 +3,11 @@
 Ivan Eremeev, TG Harbor. Data collected December 29, 2026, 00:24 to 00:52 UTC. Suspicious addresses are
 defanged. Do not open them.
 
+**Update, December 30, 15:02 UTC:** 927 of the 1,538 repositories (60.3%) are gone, and 609 of the 611 still
+online point to a new domain, `download-center[.]cc`. See the
+[log in the README](README.md#t24h-takedown--domain-rotation-log-2026-12-30-1502-utc). Everything below describes
+the snapshot of December 29.
+
 ## Summary
 
 - **1,284** repositories created since November 29 had 500 or more stars on December 29. **868 of
@@ -216,6 +221,7 @@ GitHub is likely to remove these repositories, so a later run will find fewer.
 |---|---|
 | Host | `software-installer[.]cc` |
 | Host | `file-installer[.]cc` |
+| Host, since December 29, 12:26 UTC | `download-center[.]cc` (not in the snapshot) |
 | Host, configuration | `file-hosting[.]icu` |
 | Path | `/v1/6b9ajgy63r`, `/v1/j3s1bcgabb` |
 | Page marker | `<meta name="install-link" content="` followed by comma-separated numbers |

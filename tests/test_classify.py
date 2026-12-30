@@ -193,6 +193,10 @@ def test_campaign_hosts_are_stored_defanged_and_still_match():
         assert lure.page_findings("x " + host.replace("[.]", ".") + " y")[0].id == "campaign_host"
 
 
+def test_the_domain_of_december_29_is_known():
+    assert "download-center[.]cc" in lure.CAMPAIGN_HOSTS
+
+
 def _facts(row):
     return classify.Facts(
         repo=row["repo"],

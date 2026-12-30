@@ -19,6 +19,29 @@ No account, no dependencies, about a second per check. [Read the investigation](
 [open the data](data/). The report is also on the web, [in English](https://tgharbor.fyi/research/github-fake-star-clickfix-2026-12/)
 and [in Russian](https://tgharbor.fyi/ru/research/github-fake-star-clickfix-2026-12/).
 
+## T+24h Takedown & Domain Rotation Log (2026-12-30 15:02 UTC)
+
+**927 of the 1,538 repositories (60.3%) are gone. 611 are still online, and 609 of those point to a new domain.**
+We reported the list to GitHub on December 29 at about 14:30 UTC and have rechecked every repository since:
+
+| Check (UTC) | Online | Gone | Dec 13 wave, gone | Dec 22 wave, gone |
+|---|---:|---:|---:|---:|
+| Dec 29, 00:48 (baseline) | 1,538 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| Dec 29, 15:04 | 1,480 | 58 (3.8%) | 25 (2.9%) | 33 (4.9%) |
+| Dec 29, 19:34 | 1,057 | 481 (31.3%) | 205 (23.6%) | 276 (41.2%) |
+| Dec 30, 08:02 | 914 | 624 (40.6%) | 348 (40.1%) | 276 (41.2%) |
+| **Dec 30, 15:02** | **611** | **927 (60.3%)** | **625 (72.0%)** | **302 (45.1%)** |
+
+"Gone" means that GitHub's API no longer returns the repository. It does not say who removed it or why.
+
+**New indicator: `download-center[.]cc`.** It was registered at 2026-12-29T12:08:09Z (RDAP). The first commits that
+switch to it came 18 minutes later, at 12:26 UTC, before our report. The rest followed in a mass push at 22:18 to
+22:19 UTC, with addresses of the form `hxxps://download-center[.]cc/v1/…`. Do not open them. A search for a third
+wave found no new repositories.
+
+The files in [`data/`](data/) stay as they were on December 29. The
+[full write-up](https://tgharbor.fyi/research/github-fake-star-clickfix-2026-12/) has the same update.
+
 ## Block these repos in Claude Code
 
 Install the command:
@@ -109,7 +132,7 @@ in 2026, so starbait does not look at who starred a repository. It uses what is 
 - **We did not download the malware.** The link between these pages and an infostealer comes from
   [BleepingComputer](https://www.bleepingcomputer.com/news/security/hackers-flood-github-with-fake-windows-apps-in-clickfix-attacks/)
   and [AIR Security](https://www.air.security/blog-posts/the-naughty-list), who analysed files from
-  one of the two hosts.
+  an earlier host of this campaign.
 - **A write-up can still be blocked.** A page that contains two of the signs, such as a campaign host in
   working form and the split-up command, looks like a lure to starbait. Add it to `STARBAIT_ALLOW`.
 - **A command that hides its target gets past the hook.** It reads ordinary commands. It is not a

@@ -14,11 +14,13 @@ from .classify import Signal
 
 # Publicly reported delivery and configuration hosts of this campaign, stored defanged.
 # file-installer: BleepingComputer 2026-12-07 and AIR Security 2026-12-26.
-# windows-installer: Upstar 2026-11-30. The other two: read from lure pages on 2026-12-29.
+# windows-installer: Upstar 2026-11-30. software-installer and file-hosting: read from lure pages
+# on 2026-12-29. download-center: registered on 2026-12-29, read from lure pages on 2026-12-30.
 CAMPAIGN_HOSTS = (
     "file-installer[.]cc",
     "windows-installer[.]pro",
     "software-installer[.]cc",
+    "download-center[.]cc",
     "file-hosting[.]icu",
 )
 
