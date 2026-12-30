@@ -35,9 +35,11 @@ We reported the list to GitHub on December 29 at about 14:30 UTC and have rechec
 "Gone" means that GitHub's API no longer returns the repository. It does not say who removed it or why.
 
 **New indicator: `download-center[.]cc`.** It was registered at 2026-12-29T12:08:09Z (RDAP). The first commits that
-switch to it came 18 minutes later, at 12:26 UTC, before our report. The rest followed in a mass push at 22:18 to
-22:19 UTC, with addresses of the form `hxxps://download-center[.]cc/v1/…`. Do not open them. A search for a third
-wave found no new repositories.
+switch to it came 18 minutes later, at 12:26 UTC. Of the 599 surviving repositories whose switch we could date from the
+history of `docs/index.html`, 414 moved between 12:26 and 12:35 UTC, before our report, and 185 between 15:53 and
+16:41 UTC. A push from 22:11 to 22:19 UTC then changed the path of the link on the same domain. We read the pages of
+all 611 survivors: 609 have addresses of the form `hxxps://download-center[.]cc/v1/…`, and 2 still have
+`file-installer[.]cc`. Do not open them. A search for a third wave found no new repositories.
 
 The files in [`data/`](data/) stay as they were on December 29. The
 [full write-up](https://tgharbor.fyi/research/github-fake-star-clickfix-2026-12/) has the same update.
