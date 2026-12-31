@@ -155,6 +155,14 @@ def hosts_for(revisions, token):
     return hosts
 
 
+def commits_with_parent(history):
+    """A root commit has no earlier version to compare."""
+    for commit in history["nodes"]:
+        parents = commit["parents"]["nodes"]
+        if parents:
+            yield commit, parents[0]["oid"]
+
+
 def audit(waves, token):
     meta = fetch([(name, META) for name in waves], token, 24)
     revisions = {}
@@ -166,8 +174,8 @@ def audit(waves, token):
         if history["pageInfo"]["hasNextPage"]:
             raise ValueError(f"Incomplete Dec 31 history for {name}")
         revisions[name] = {tip["oid"]}
-        for commit in history["nodes"]:
-            revisions[name].update([commit["oid"], commit["parents"]["nodes"][0]["oid"]])
+        for commit, parent in commits_with_parent(history):
+            revisions[name].update((commit["oid"], parent))
     hosts = hosts_for(revisions, token)
     receipts = []
     for name, repo in meta.items():
@@ -183,8 +191,8 @@ def audit(waves, token):
                 pushed_at=repo["pushedAt"],
             )
             changes = []
-            for commit in tip["history"]["nodes"]:
-                rev, parent = commit["oid"], commit["parents"]["nodes"][0]["oid"]
+            for commit, parent in commits_with_parent(tip["history"]):
+                rev = commit["oid"]
                 before = hosts[name, parent]
                 if before != NEW_HOST and hosts[name, rev] == NEW_HOST:
                     changes.append(

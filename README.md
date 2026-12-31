@@ -21,9 +21,9 @@ and [in Russian](https://tgharbor.fyi/ru/research/github-fake-star-clickfix-2026
 
 ## T+50h takedowns and third domain rotation (2026-12-31)
 
-At 16:58 UTC, GitHub returned `NOT_FOUND` for **929 of the 1,538 repositories (60.4%)**.
-The [host audit](scripts/verify_rotation.py) read the install links in the default-branch files of all
-609 survivors through GitHub’s API. It found three hosts.
+GitHub returned `NOT_FOUND` for **929 of the 1,538 repositories (60.4%)** at both 16:58 and 17:20 UTC.
+The [host audit](scripts/verify_rotation.py) finished at 17:20 UTC. It read the install links in the
+default-branch files of all 609 survivors through GitHub’s API and found three hosts.
 
 | Install host on Dec 31 | Dec 13 wave | Dec 22 wave | All survivors |
 |---|---:|---:|---:|
@@ -48,7 +48,7 @@ We reported the list to GitHub on December 29 at about 14:30 UTC.
 | Dec 29, 19:34 | 1,057 | 481 (31.3%) | 205 (23.6%) | 276 (41.2%) |
 | Dec 30, 08:02 | 914 | 624 (40.6%) | 348 (40.1%) | 276 (41.2%) |
 | Dec 30, 15:02 | 611 | 927 (60.3%) | 625 (72.0%) | 302 (45.1%) |
-| **Dec 31, 16:58** | **609** | **929 (60.4%)** | **626/868 (72.1%)** | **303/670 (45.2%)** |
+| **Dec 31, 17:20** | **609** | **929 (60.4%)** | **626/868 (72.1%)** | **303/670 (45.2%)** |
 
 "Gone" means that GitHub's API no longer returns the repository. It does not say who removed it or why.
 

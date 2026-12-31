@@ -16,6 +16,7 @@ from .classify import Signal
 # file-installer: BleepingComputer 2026-12-07 and AIR Security 2026-12-26.
 # windows-installer: Upstar 2026-11-30. software-installer and file-hosting: read from lure pages
 # on 2026-12-29. download-center: registered on 2026-12-29, read from lure pages on 2026-12-30.
+# On 2026-12-31, 593 repositories switched their install links from download-center to filecenter.
 CAMPAIGN_HOSTS = (
     "file-installer[.]cc",
     "windows-installer[.]pro",
