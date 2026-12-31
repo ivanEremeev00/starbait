@@ -21,6 +21,7 @@ CAMPAIGN_HOSTS = (
     "windows-installer[.]pro",
     "software-installer[.]cc",
     "download-center[.]cc",
+    "filecenter[.]cc",
     "file-hosting[.]icu",
 )
 

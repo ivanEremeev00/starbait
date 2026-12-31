@@ -19,10 +19,27 @@ No account, no dependencies, about a second per check. [Read the investigation](
 [open the data](data/). The report is also on the web, [in English](https://tgharbor.fyi/research/github-fake-star-clickfix-2026-12/)
 and [in Russian](https://tgharbor.fyi/ru/research/github-fake-star-clickfix-2026-12/).
 
-## T+24h Takedown & Domain Rotation Log (2026-12-30 15:02 UTC)
+## T+50h takedowns and third domain rotation (2026-12-31)
 
-**927 of the 1,538 repositories (60.3%) are gone. 611 are still online, and 609 of those point to a new domain.**
-We reported the list to GitHub on December 29 at about 14:30 UTC and have rechecked every repository since:
+At 16:58 UTC, GitHub returned `NOT_FOUND` for **929 of the 1,538 repositories (60.4%)**.
+The [host audit](scripts/verify_rotation.py) read the install links in the default-branch files of all
+609 survivors through GitHub’s API. It found three hosts.
+
+| Install host on Dec 31 | Dec 13 wave | Dec 22 wave | All survivors |
+|---|---:|---:|---:|
+| `filecenter[.]cc` | 238 | 355 | 593 |
+| `download-center[.]cc` | 2 | 12 | 14 |
+| `file-installer[.]cc` | 2 | 0 | 2 |
+| **Total** | **242** | **367** | **609** |
+
+Verisign RDAP dates the registration of `filecenter[.]cc` to **2026-12-31T15:59:36Z**.
+It lists the same two Cloudflare nameservers as `download-center[.]cc`, `jasper.ns.cloudflare.com`
+and `karsyn.ns.cloudflare.com`. Comparing each switch commit with its parent confirmed that all
+593 changed from `download-center[.]cc` to `filecenter[.]cc`. The first commit was timestamped
+16:18:42 UTC. GitHub recorded the pushes from **16:18:43 to 16:26:04 UTC**, starting **19m 07s**
+after registration. The last switch commit was also timestamped 16:26:04 UTC.
+
+We reported the list to GitHub on December 29 at about 14:30 UTC.
 
 | Check (UTC) | Online | Gone | Dec 13 wave, gone | Dec 22 wave, gone |
 |---|---:|---:|---:|---:|
@@ -30,15 +47,18 @@ We reported the list to GitHub on December 29 at about 14:30 UTC and have rechec
 | Dec 29, 15:04 | 1,480 | 58 (3.8%) | 25 (2.9%) | 33 (4.9%) |
 | Dec 29, 19:34 | 1,057 | 481 (31.3%) | 205 (23.6%) | 276 (41.2%) |
 | Dec 30, 08:02 | 914 | 624 (40.6%) | 348 (40.1%) | 276 (41.2%) |
-| **Dec 30, 15:02** | **611** | **927 (60.3%)** | **625 (72.0%)** | **302 (45.1%)** |
+| Dec 30, 15:02 | 611 | 927 (60.3%) | 625 (72.0%) | 302 (45.1%) |
+| **Dec 31, 16:58** | **609** | **929 (60.4%)** | **626/868 (72.1%)** | **303/670 (45.2%)** |
 
 "Gone" means that GitHub's API no longer returns the repository. It does not say who removed it or why.
 
-**New indicator: `download-center[.]cc`.** It was registered at 2026-12-29T12:08:09Z (RDAP). The first commits that
+### T+24h Takedown & Domain Rotation Log (2026-12-30 15:02 UTC)
+
+`download-center[.]cc` was registered at 2026-12-29T12:08:09Z (RDAP). The first commits that
 switch to it came 18 minutes later, at 12:26 UTC. Of the 599 surviving repositories whose switch we could date from the
 history of `docs/index.html`, 414 moved between 12:26 and 12:35 UTC, before our report, and 185 between 15:53 and
 16:41 UTC. A push from 22:11 to 22:19 UTC then changed the path of the link on the same domain. We read the pages of
-all 611 survivors: 609 have addresses of the form `hxxps://download-center[.]cc/v1/…`, and 2 still have
+all 611 survivors on December 30. Of those, 609 had addresses of the form `hxxps://download-center[.]cc/v1/…`, and 2 still had
 `file-installer[.]cc`. Do not open them. A search for a third wave found no new repositories.
 
 The files in [`data/`](data/) stay as they were on December 29. The

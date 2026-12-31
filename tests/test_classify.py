@@ -197,6 +197,15 @@ def test_the_domain_of_december_29_is_known():
     assert "download-center[.]cc" in lure.CAMPAIGN_HOSTS
 
 
+def test_december_31_host_is_reported_defanged():
+    host = "filecenter[.]cc"
+    url = f"https://{live(host)}/example"
+    result, _ = run(pages=True, page=f'<a href="{url}">Download</a>')
+    finding = next(s for s in result.signals if s.id == "campaign_host")
+    assert finding.detail == f"page refers to {host}"
+    assert not finding.decisive
+
+
 def _facts(row):
     return classify.Facts(
         repo=row["repo"],
